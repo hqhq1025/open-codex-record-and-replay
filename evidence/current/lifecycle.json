@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T10:48:59.229Z",
+  "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
+  "maximumDuration": {
+    "seconds": 1800,
+    "getterAddress": "0x1000e022c",
+    "instanceFieldPresent": true,
+    "statusFieldPresent": true
+  },
+  "endReasons": {
+    "serviceTerminated": true,
+    "controlsCancelled": true,
+    "controlsStopped": true,
+    "debugUIStopped": true,
+    "maxDuration": true,
+    "rawValueGetterHandlesCaseFour": true
+  },
+  "tasks": {
+    "autoStopTaskField": true,
+    "recordProcessingTaskField": true,
+    "stopCancelsAutoStopTask": true,
+    "stopCancelsRecordProcessingTask": true
+  },
+  "autoStop": {
+    "stopAddress": "0x1000e2600",
+    "callSite": "0x1000e3fe4",
+    "reasonCase": 4,
+    "reasonRawValue": "max_duration",
+    "dynamicallyWaitedFullDuration": false
+  },
+  "notifications": {
+    "recordingState": true,
+    "observedApplications": true,
+    "urlPolicyState": true
+  },
+  "telemetry": {
+    "recordingStarted": true,
+    "recordingEnded": true
+  }
+}

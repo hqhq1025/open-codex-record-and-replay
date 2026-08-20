@@ -29,6 +29,16 @@ test("evaluator uses the Codex app-server model and turn protocol", async () => 
     approvalPolicy: "never",
     sandbox: "workspace-write",
     ephemeral: true,
+    timeoutInjected: true,
+  });
+});
+
+test("official evaluator has no exposed Record & Replay request surface", async () => {
+  const evidence = JSON.parse(await readFile(evidencePath, "utf8"));
+  assert.deepEqual(evidence.exposureBoundary, {
+    nativeIPCRequestTypePresent: false,
+    mcpEvaluatorToolPresent: false,
+    officialRunDynamicallyInvoked: false,
   });
 });
 

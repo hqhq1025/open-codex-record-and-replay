@@ -31,6 +31,10 @@ The project currently contains the reproducible evidence foundation:
   filter, offline Skill generator, and injectable Codex evaluator.
 - A Swift native collector, signed synthetic fixture, and official-vs-open
   structural parity harness.
+- A connected native control surface with non-activating overlay, menu-bar
+  actions, timer, drag behavior, and Stop/Discard state transitions.
+- Reproducible handler, lifecycle, deadline/version, private-browser, and URL
+  policy evidence extraction from the inspected official build.
 
 The core Fixture contract now has matching official/open event kinds and field
 presence for window changes, shortcuts, submit, drag, click, and AX payloads.
@@ -38,8 +42,9 @@ Secure-input handling intentionally differs: the open recorder drops secure AX
 text entirely, while the official build retained structural AX text that did
 not contain the known fixture-only value.
 
-Exact recorder parity and the remaining recording-control behavior are still
-under investigation. See [docs/completion-audit.md](docs/completion-audit.md).
+Exact recorder parity, dynamic private/excluded filtering, a full 30-minute
+official timeout, and official evaluator execution remain under investigation.
+See [docs/completion-audit.md](docs/completion-audit.md).
 
 Build the native macOS collector and synthetic fixture:
 
@@ -61,6 +66,9 @@ npm run open:mcp:native
 npm run collect:static
 npm run collect:evaluator
 npm run collect:recorder
+npm run collect:ipc-handlers
+npm run collect:lifecycle
+npm run collect:privacy
 npm run probe:mcp
 npm run verify
 ```

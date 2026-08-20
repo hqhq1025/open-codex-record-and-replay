@@ -54,6 +54,32 @@ test("open native IPC implements v3 ping and EventStream lifecycle requests", as
   }
 });
 
+test("open native IPC preserves official deadline and version error codes", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "open-record-ipc-"));
+  const socketPath = path.join(root, "computeruse.sock");
+  const server = await new NativeIPCServer({ socketPath }).listen();
+  const client = await FramedClient.connect(socketPath);
+  try {
+    await assert.rejects(
+      client.call("ping", { clientApiVersion: "CodexComputerUseIPC-2" }),
+      (error) => error.code === -10013 && /version mismatch/u.test(error.message),
+    );
+    await assert.rejects(
+      client.call("request", {
+        clientApiVersion: API_VERSION,
+        deadlineUnixMilliseconds: Date.now() - 1,
+        request: {},
+        requestType: "ComputerUseIPCEventStreamStatusRequest",
+      }),
+      (error) => error.code === -32001 && /deadline exceeded/u.test(error.message),
+    );
+  } finally {
+    client.close();
+    await server.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 async function request(client, requestType, requestBody = {}) {
   return client.call("request", {
     clientApiVersion: API_VERSION,
@@ -109,8 +135,13 @@ class FramedClient {
       this.buffer = this.buffer.subarray(length + 4);
       const pending = this.pending.get(message.id);
       this.pending.delete(message.id);
-      if (message.error) pending.reject(new Error(message.error.message));
-      else pending.resolve(message.result);
+      if (message.error) {
+        const error = new Error(message.error.message);
+        error.code = message.error.code;
+        pending.reject(error);
+      } else {
+        pending.resolve(message.result);
+      }
     }
   }
 

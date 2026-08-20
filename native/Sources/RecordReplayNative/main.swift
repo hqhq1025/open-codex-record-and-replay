@@ -594,11 +594,26 @@ private func eventTapCallback(
 }
 
 let recorder = NativeRecorder()
+var controls: RecordingControls?
 do {
     try recorder.start()
+    controls = RecordingControls { discard in
+        let reason = discard
+            ? "recording_controls_cancelled"
+            : "recording_controls_stopped"
+        let message = ["control": reason]
+        if let data = try? JSONSerialization.data(withJSONObject: message) {
+            FileHandle.standardOutput.write(data)
+            FileHandle.standardOutput.write(Data("\n".utf8))
+        }
+        recorder.stop()
+        CFRunLoopStop(CFRunLoopGetMain())
+    }
+    controls?.show()
     signal(SIGINT, SIG_IGN)
     let source = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
     source.setEventHandler {
+        controls?.close()
         recorder.stop()
         CFRunLoopStop(CFRunLoopGetMain())
     }

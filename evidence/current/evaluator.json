@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "collectedAt": "2026-08-20T09:53:31.640Z",
+  "collectedAt": "2026-08-20T10:58:38.940Z",
   "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
   "functions": {
     "listModels": {
@@ -37,7 +37,8 @@
     "runtimePolicy": {
       "approvalPolicy": "never",
       "sandbox": "workspace-write",
-      "ephemeral": true
+      "ephemeral": true,
+      "timeoutInjected": true
     },
     "streamedNotification": true,
     "resultFields": {
@@ -73,6 +74,11 @@
     "Codex app-server did not return a valid model list": true,
     "Codex app-server did not return a turn id": true,
     "Codex app-server did not return a thread id": true
+  },
+  "exposureBoundary": {
+    "nativeIPCRequestTypePresent": false,
+    "mcpEvaluatorToolPresent": false,
+    "officialRunDynamicallyInvoked": false
   },
   "ownershipBoundary": {
     "eventStreamEvaluatorType": true,

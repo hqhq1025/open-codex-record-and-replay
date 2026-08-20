@@ -2,13 +2,25 @@ import SwiftUI
 
 @main
 struct RecordReplayFixtureApp: App {
+    private let windowTitle = argumentValue("--fixture-window-title")
+        ?? "Record & Replay Fixture"
+
     var body: some Scene {
-        WindowGroup("Record & Replay Fixture") {
+        WindowGroup(windowTitle) {
             FixtureView()
-                .frame(width: 560, height: 440)
+                .frame(width: 560, height: 520)
         }
-        .defaultSize(width: 560, height: 440)
+        .defaultSize(width: 560, height: 520)
     }
+}
+
+private func argumentValue(_ name: String) -> String? {
+    guard let index = CommandLine.arguments.firstIndex(of: name),
+          CommandLine.arguments.indices.contains(index + 1)
+    else {
+        return nil
+    }
+    return CommandLine.arguments[index + 1]
 }
 
 private struct FixtureView: View {
@@ -17,6 +29,7 @@ private struct FixtureView: View {
     @State private var selection = "Alpha"
     @State private var status = "Ready"
     @State private var slider = 30.0
+    @State private var terminal = "Synthetic terminal ready"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -36,6 +49,11 @@ private struct FixtureView: View {
             Slider(value: $slider, in: 0...100)
                 .accessibilityLabel("Fixture slider")
                 .accessibilityIdentifier("fixture-slider")
+            TextEditor(text: $terminal)
+                .font(.system(.body, design: .monospaced))
+                .frame(height: 72)
+                .accessibilityLabel("Synthetic terminal output")
+                .accessibilityIdentifier("fixture-terminal")
             HStack {
                 Button("Save") {
                     status = note.isEmpty ? "Nothing to save" : "Saved \(note)"
@@ -47,6 +65,7 @@ private struct FixtureView: View {
                     password = ""
                     selection = "Alpha"
                     slider = 30
+                    terminal = "Synthetic terminal ready"
                     status = "Ready"
                 }
                 .accessibilityIdentifier("fixture-reset")

@@ -14,9 +14,11 @@ enum DriverError: Error, CustomStringConvertible {
 @main
 enum FixtureDriver {
     static func main() throws {
+        let bundleIdentifier = argumentValue("--bundle-id")
+            ?? "org.openrecordreplay.fixture"
         if CommandLine.arguments.contains("--quit") {
             for app in NSRunningApplication.runningApplications(
-                withBundleIdentifier: "org.openrecordreplay.fixture"
+                withBundleIdentifier: bundleIdentifier
             ) {
                 app.terminate()
             }
@@ -27,13 +29,7 @@ enum FixtureDriver {
                 "Accessibility permission is required for the fixture driver."
             )
         }
-        let bundleIdentifier = "org.openrecordreplay.fixture"
-        let running = NSRunningApplication
-            .runningApplications(withBundleIdentifier: bundleIdentifier)
-        guard let app = running.first(where: \.isActive) ?? running.first
-        else {
-            throw DriverError.message("Record Replay Fixture is not running.")
-        }
+        let app = try targetApplication(bundleIdentifier: bundleIdentifier)
         app.activate(options: [.activateAllWindows])
         Thread.sleep(forTimeInterval: 0.8)
 
@@ -49,6 +45,11 @@ enum FixtureDriver {
         try focus(note)
         postShortcut(keyCode: 0, flags: .maskCommand)
         type("Replay note")
+        Thread.sleep(forTimeInterval: 0.6)
+        try setSelectedTextRange(
+            CFRange(location: 0, length: 6),
+            on: note
+        )
         Thread.sleep(forTimeInterval: 0.6)
         postShortcut(keyCode: 0, flags: .maskCommand)
         Thread.sleep(forTimeInterval: 0.6)
@@ -77,6 +78,17 @@ enum FixtureDriver {
         }
         Thread.sleep(forTimeInterval: 0.4)
 
+        let terminal = try requiredElement(
+            root,
+            identifier: "fixture-terminal"
+        )
+        try focus(terminal)
+        try setValue(
+            "Synthetic terminal ready\ncommand output complete",
+            on: terminal
+        )
+        Thread.sleep(forTimeInterval: 0.8)
+
         let secret = try requiredElement(root, identifier: "fixture-secret")
         try focus(secret)
         try setValue("fixture-only-secret", on: secret)
@@ -84,9 +96,36 @@ enum FixtureDriver {
 
         let reset = try requiredElement(root, identifier: "fixture-reset")
         if let frame = frame(reset) {
+            click(CGPoint(x: frame.midX, y: frame.midY), button: .right)
+            Thread.sleep(forTimeInterval: 0.4)
             click(CGPoint(x: frame.midX, y: frame.midY), button: .left)
         }
         Thread.sleep(forTimeInterval: 0.4)
+    }
+
+    private static func targetApplication(
+        bundleIdentifier: String
+    ) throws -> NSRunningApplication {
+        if let value = argumentValue("--pid"),
+           let pid = pid_t(value),
+           let app = NSRunningApplication(processIdentifier: pid) {
+            return app
+        }
+        let running = NSRunningApplication
+            .runningApplications(withBundleIdentifier: bundleIdentifier)
+        guard let app = running.first(where: \.isActive) ?? running.first else {
+            throw DriverError.message("Record Replay Fixture is not running.")
+        }
+        return app
+    }
+
+    private static func argumentValue(_ name: String) -> String? {
+        guard let index = CommandLine.arguments.firstIndex(of: name),
+              CommandLine.arguments.indices.contains(index + 1)
+        else {
+            return nil
+        }
+        return CommandLine.arguments[index + 1]
     }
 
     private static func requiredElement(
@@ -124,6 +163,24 @@ enum FixtureDriver {
         )
         guard result == .success else {
             throw DriverError.message("Could not set fixture text value.")
+        }
+    }
+
+    private static func setSelectedTextRange(
+        _ range: CFRange,
+        on element: AXUIElement
+    ) throws {
+        var mutableRange = range
+        guard let value = AXValueCreate(.cfRange, &mutableRange) else {
+            throw DriverError.message("Could not create selected text range.")
+        }
+        let result = AXUIElementSetAttributeValue(
+            element,
+            kAXSelectedTextRangeAttribute as CFString,
+            value
+        )
+        guard result == .success else {
+            throw DriverError.message("Could not select fixture text.")
         }
     }
 

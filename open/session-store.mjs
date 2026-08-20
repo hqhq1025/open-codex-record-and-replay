@@ -25,6 +25,7 @@ export class SessionStore {
     this.sequence = 0;
     this.active = null;
     this.latest = null;
+    this.stopPromise = null;
   }
 
   async start() {
@@ -51,7 +52,14 @@ export class SessionStore {
     await this.append({ kind: "session.started" });
     await this.writeMetadata(session);
     try {
-      await this.recorder?.start((event) => this.append(event));
+      await this.recorder?.start(
+        (event) => this.append(event),
+        (reason) => {
+          queueMicrotask(() => {
+            void this.stop(reason);
+          });
+        },
+      );
     } catch (error) {
       await this.append({
         kind: "debug.error",
@@ -97,6 +105,16 @@ export class SessionStore {
   }
 
   async stop(reason = "tool_stopped") {
+    if (this.stopPromise) return this.stopPromise;
+    this.stopPromise = this.performStop(reason);
+    try {
+      return await this.stopPromise;
+    } finally {
+      this.stopPromise = null;
+    }
+  }
+
+  async performStop(reason) {
     if (!this.active) return this.status();
     const session = this.active;
     clearTimeout(session.timer);

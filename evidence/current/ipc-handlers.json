@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T10:49:10.342Z",
+  "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
+  "symbols": {
+    "startHandler": "0x100146340",
+    "statusHandler": "0x1001466a4",
+    "stopHandler": "0x100146b7c",
+    "telemetrySnapshot": "0x1005d097c",
+    "telemetryWrapper": "0x1005cea48",
+    "serviceStart": "0x1000e0bf8",
+    "serviceStatus": "0x1000e1614",
+    "serviceStop": "0x1000e2600"
+  },
+  "handlerCalls": {
+    "startCallsTelemetrySnapshot": true,
+    "startCallsServiceStart": true,
+    "statusCallsServiceStatus": true,
+    "stopCallsServiceStop": true,
+    "statusCallsTelemetrySnapshot": false,
+    "stopCallsTelemetrySnapshot": false
+  },
+  "interpretation": {
+    "commonRequestWrapperSymbolPresent": true,
+    "startUsesTelemetryThreadContext": true,
+    "statusUsesTelemetryThreadContext": false,
+    "stopUsesTelemetryThreadContext": false,
+    "senderContextUsedByEventStreamBusinessLogic": false
+  }
+}

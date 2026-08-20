@@ -40,6 +40,11 @@ MCP stop produces `tool_stopped`. A direct native stop with
 reason. The automatic 30-minute stop is statically confirmed but has not been
 held open for a full dynamic timeout run.
 
+The service stores both an `autoStopTask` and a `recordProcessingTask`. Stop
+cancels and clears both. The auto-stop continuation calls
+`EventStreamService.stop` with end-reason enum case 4, whose raw value is
+`max_duration`.
+
 ## Start approval
 
 Before capture, `event_stream_start` sends an MCP `elicitation/create` request.
@@ -69,6 +74,15 @@ Transport:
 2. Four-byte little-endian unsigned body length.
 3. Unix domain socket in the Computer Use App Group.
 4. Maximum accepted frame size used by the probe: 8 MiB.
+
+The common IPC server validates the API version and deadline before dispatch.
+It also wraps requests in
+`CodexComputerUseTelemetryContext.withCodexTurnMetadata`. The EventStream start
+handler snapshots that telemetry context and passes its optional thread ID to
+`EventStreamService.start(originatingThreadID:)`. Status and stop directly call
+their service methods and do not use sender identity for business behavior.
+An expired request returns `-32001 / Request deadline exceeded`. An API
+version mismatch returns `-10013` with a client update/relaunch instruction.
 
 Read-only status request:
 
@@ -178,6 +192,30 @@ cards, API keys, AWS access keys, bearer tokens, secrets, passwords, and token
 fields. The open implementation must fail closed and keep suppressed records
 out of `events.jsonl`.
 
+The URL policy filter exposes four suppression dispositions:
+
+```text
+applicationExcluded
+privateBrowsingExcluded
+urlExcluded
+urlPolicyBlocked
+```
+
+Default excluded application literals are:
+
+```text
+com.apple.WindowManager
+com.apple.controlcenter
+com.apple.notificationcenterui
+com.apple.LocalAuthentication.UIAgent
+```
+
+Private browsing is detected by
+`PrivateBrowsingIndicators.isPrivateBrowserWindow(bundleIdentifier:title:)`.
+It requires both values and has browser-specific title tables for Brave, Edge,
+Safari, Safari Technology Preview, Firefox, Firefox Nightly, and DuckDuckGo.
+This is narrower than the service's broader web-browser catalog.
+
 ## Recording controls
 
 The native controls have two synchronized surfaces:
@@ -194,6 +232,11 @@ feedback messages `I'm done recording.` or `I've cancelled recording.`.
 The controls observe recording-state, observed-application, and URL-policy
 notifications. A warning popover tracks the current warning plus dismissed
 warning IDs and tells the user that a disallowed app is excluded from capture.
+
+The open native recorder implements the same control topology: a non-activating
+non-key floating panel, elapsed timer, movable surface, menu-bar item, Stop,
+and confirmed Discard. Actions feed the shared session state machine and
+persist `recording_controls_stopped` or `recording_controls_cancelled`.
 
 ## Evaluator and prompt library
 
@@ -223,6 +266,11 @@ The run method accepts an optional model and an optional asynchronous progress
 callback. It starts an ephemeral thread with `approvalPolicy=never` and
 `sandbox=workspace-write`, then returns the app-server thread ID, turn ID, and
 assembled agent response.
+
+The evaluator constructor requires a caller-supplied timeout. The current build
+contains the implementation and prompt library, but no Record & Replay MCP tool
+or native IPC request exposes evaluator execution. A real invocation of this
+official class therefore remains unverified.
 
 Recovered prompt identifiers:
 

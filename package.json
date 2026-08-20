@@ -13,9 +13,14 @@
     "collect:evaluator": "node reverse/extract-evaluator-evidence.mjs",
     "collect:recorder": "node reverse/extract-recorder-evidence.mjs",
     "collect:controls": "node reverse/extract-controls-evidence.mjs",
+    "collect:ipc-handlers": "node reverse/extract-ipc-handler-evidence.mjs",
+    "collect:lifecycle": "node reverse/extract-lifecycle-evidence.mjs",
+    "collect:privacy": "node reverse/extract-privacy-evidence.mjs",
     "probe:mcp": "node reverse/probe-event-stream-mcp.mjs",
     "probe:ipc": "node reverse/probe-native-ipc.mjs",
+    "probe:ipc-semantics": "node reverse/probe-native-ipc-semantics.mjs",
     "probe:elicitation": "node reverse/probe-elicitation.mjs",
+    "probe:privacy": "node reverse/probe-official-privacy.mjs",
     "open:mcp": "node open/mcp-server.mjs",
     "open:mcp:native": "OPEN_RECORD_REPLAY_NATIVE=\"$PWD/native/.build/debug/record-replay-native\" node open/mcp-server.mjs",
     "open:ipc": "node open/native-ipc-server.mjs",
@@ -26,7 +31,7 @@
     "smoke:official-fixture": "node reverse/run-official-fixture-smoke.mjs",
     "compare:fixture": "node reverse/compare-fixture-smokes.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "collect": "npm run collect:static && npm run collect:evaluator && npm run collect:recorder && npm run collect:controls && npm run probe:mcp && npm run probe:ipc && npm run probe:elicitation",
+    "collect": "npm run collect:static && npm run collect:evaluator && npm run collect:recorder && npm run collect:controls && npm run collect:ipc-handlers && npm run collect:lifecycle && npm run collect:privacy && npm run probe:mcp && npm run probe:ipc && npm run probe:ipc-semantics && npm run probe:elicitation",
     "verify": "node reverse/check-public-boundary.mjs && npm test"
   }
 }

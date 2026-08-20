@@ -89,3 +89,55 @@ test("open session store returns an active session instead of replacing it", asy
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("open privacy filter suppresses excluded apps and private windows", () => {
+  const filter = new PrivacyFilter();
+  assert.equal(
+    filter.classify({
+      kind: "window.changed",
+      app: { bundleIdentifier: "com.apple.WindowManager" },
+    }).channel,
+    "suppressed",
+  );
+  assert.equal(
+    filter.classify({
+      kind: "window.changed",
+      app: { bundleIdentifier: "com.brave.Browser" },
+      window: { title: "(In incognito)" },
+    }).channel,
+    "suppressed",
+  );
+  assert.equal(
+    new PrivacyFilter({ observePrivateBrowsing: true }).classify({
+      kind: "window.changed",
+      app: { bundleIdentifier: "com.brave.Browser" },
+      window: { title: "(In incognito)" },
+    }).channel,
+    "events",
+  );
+});
+
+test("native control reasons terminate the active session", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "open-record-replay-"));
+  let control;
+  const recorder = {
+    async start(_onEvent, onControl) {
+      control = onControl;
+    },
+    async stop() {},
+  };
+  const store = new SessionStore({ rootDirectory: root, recorder });
+  try {
+    await store.start();
+    control("recording_controls_cancelled");
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      if (!store.status().isRecording) break;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const status = store.status();
+    assert.equal(status.isRecording, false);
+    assert.equal(status.endReason, "recording_controls_cancelled");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

@@ -92,22 +92,33 @@ export class NativeIPCServer {
       }
       return result(message.id, nativeStatus(status));
     } catch (error) {
-      return failure(message.id, -10013, error.message);
+      return failure(message.id, error.code ?? -32603, error.message);
     }
   }
 }
 
 function validateVersion(version) {
   if (version !== API_VERSION) {
-    throw new Error(
-      `Client API version mismatch: expected ${API_VERSION}, received ${version}`,
+    throw new IPCError(
+      -10013,
+      "The Computer Use server and client have a version mismatch. " +
+        "Relaunch the client so it can update to the latest version.",
     );
   }
 }
 
 function validateDeadline(deadline) {
   if (!deadline) return;
-  if (Date.now() > deadline) throw new Error("Request deadline exceeded.");
+  if (Date.now() > deadline) {
+    throw new IPCError(-32001, "Request deadline exceeded");
+  }
+}
+
+class IPCError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
 }
 
 function nativeStatus(status) {

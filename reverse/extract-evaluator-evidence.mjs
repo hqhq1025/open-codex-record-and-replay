@@ -118,6 +118,11 @@ const evidence = {
         ? "workspace-write"
         : null,
       ephemeral: hasFragments(runFragments, ["ephemera"]),
+      timeoutInjected: symbols.some((item) =>
+        item.text.includes(
+          "EventStreamCodexEvaluator.__allocating_init(timeout: Swift.Double)",
+        ),
+      ),
     },
     streamedNotification: includesLine(allStrings, "item/agentMessage/delta"),
     resultFields: {
@@ -158,6 +163,17 @@ const evidence = {
   errors: Object.fromEntries(
     errorMessages.map((message) => [message, includesLine(allStrings, message)]),
   ),
+  exposureBoundary: {
+    nativeIPCRequestTypePresent: symbols.some(
+      (item) =>
+        item.text.includes("ComputerUseIPCEventStream") &&
+        item.text.includes("Evaluator"),
+    ),
+    mcpEvaluatorToolPresent:
+      includesLine(allStrings, "event_stream_evaluate") ||
+      includesLine(allStrings, "event_stream_run_prompt"),
+    officialRunDynamicallyInvoked: false,
+  },
   ownershipBoundary: {
     eventStreamEvaluatorType: includesLine(
       allStrings,

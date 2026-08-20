@@ -7,6 +7,7 @@ export class NativeRecorderProcess {
     this.executable = executable;
     this.spawnProcess = spawnProcess;
     this.child = null;
+    this.childClosed = false;
     this.lines = null;
     this.queue = Promise.resolve();
   }
@@ -16,17 +17,26 @@ export class NativeRecorderProcess {
     return executable ? new NativeRecorderProcess({ executable }) : null;
   }
 
-  async start(onEvent) {
+  async start(onEvent, onControl = async () => {}) {
     if (this.child) throw new Error("Native recorder is already running.");
     const child = this.spawnProcess(this.executable, [], {
       stdio: ["ignore", "pipe", "pipe"],
     });
     this.child = child;
+    this.childClosed = false;
+    child.once("close", () => {
+      this.childClosed = true;
+    });
     this.lines = readline.createInterface({ input: child.stdout });
     this.lines.on("line", (line) => {
       this.queue = this.queue.then(async () => {
         try {
-          await onEvent(JSON.parse(line));
+          const message = JSON.parse(line);
+          if (typeof message.control === "string") {
+            await onControl(message.control);
+          } else {
+            await onEvent(message);
+          }
         } catch (error) {
           await onEvent({
             kind: "debug.error",
@@ -53,18 +63,21 @@ export class NativeRecorderProcess {
     const child = this.child;
     if (!child) return;
     this.child = null;
-    child.kill("SIGINT");
-    await Promise.race([
-      new Promise((resolve) => child.once("close", resolve)),
-      new Promise((resolve) =>
-        setTimeout(() => {
-          child.kill("SIGTERM");
-          resolve();
-        }, 2000),
-      ),
-    ]);
+    if (!this.childClosed) {
+      child.kill("SIGINT");
+      await Promise.race([
+        new Promise((resolve) => child.once("close", resolve)),
+        new Promise((resolve) =>
+          setTimeout(() => {
+            child.kill("SIGTERM");
+            resolve();
+          }, 2000),
+        ),
+      ]);
+    }
     this.lines?.close();
     this.lines = null;
+    this.childClosed = false;
     await this.queue;
   }
 }

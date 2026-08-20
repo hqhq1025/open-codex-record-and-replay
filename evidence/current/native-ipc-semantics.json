@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T10:36:58.985Z",
+  "validPing": {
+    "serverApiVersion": "CodexComputerUseIPC-3"
+  },
+  "validStatus": {
+    "endedAt": 808914374.53811,
+    "sessionDirectoryPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/96ECD1EB-46B3-4637-A135-6D979BC18C53",
+    "eventsPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/96ECD1EB-46B3-4637-A135-6D979BC18C53/events.jsonl",
+    "endReason": "recording_controls_cancelled",
+    "sessionID": "96ECD1EB-46B3-4637-A135-6D979BC18C53",
+    "maxDurationSeconds": 1800,
+    "startedAt": 808914365.244245,
+    "metadataPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/96ECD1EB-46B3-4637-A135-6D979BC18C53/session.json",
+    "isRecording": false
+  },
+  "expiredDeadline": {
+    "code": -32001,
+    "message": "Request deadline exceeded"
+  },
+  "mismatchedVersion": {
+    "code": -10013,
+    "message": "The Computer Use server and client have a version mismatch. To use Computer Use, ask the user to relaunch their ChatGPT app so that the client will be updated to the latest version."
+  }
+}

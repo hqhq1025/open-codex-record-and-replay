@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T10:48:59.223Z",
+  "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
+  "recordFilter": {
+    "classPresent": true,
+    "injectedURLPredicate": true,
+    "injectedBrowserPredicate": true,
+    "dispositions": {
+      "applicationExcluded": true,
+      "privateBrowsingExcluded": true,
+      "urlExcluded": true,
+      "urlPolicyBlocked": true
+    }
+  },
+  "excludedApplications": [
+    {
+      "bundleIdentifier": "com.apple.WindowManager",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.apple.controlcenter",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.apple.notificationcenterui",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.apple.LocalAuthentication.UIAgent",
+      "present": true
+    }
+  ],
+  "privateBrowsing": {
+    "detectorSymbol": "SystemSoftware.PrivateBrowsingIndicators.isPrivateBrowserWindow(bundleIdentifier:title:)",
+    "detectorAddress": "0x10022aabc",
+    "requiresBundleIdentifier": true,
+    "requiresWindowTitle": true,
+    "browserFamilies": [
+      {
+        "bundleIdentifiers": [
+          "com.brave.Browser"
+        ],
+        "localizedMarkerCount": 59,
+        "bundleIdentifiersPresent": true,
+        "markerCountPresent": true,
+        "directMarkerPresent": true
+      },
+      {
+        "bundleIdentifiers": [
+          "com.microsoft.edgemac"
+        ],
+        "localizedMarkerCount": 12,
+        "directMarker": "InPrivate",
+        "bundleIdentifiersPresent": true,
+        "markerCountPresent": true,
+        "directMarkerPresent": true
+      },
+      {
+        "bundleIdentifiers": [
+          "com.apple.Safari"
+        ],
+        "localizedMarkerCount": 42,
+        "bundleIdentifiersPresent": true,
+        "markerCountPresent": true,
+        "directMarkerPresent": true
+      },
+      {
+        "bundleIdentifiers": [
+          "com.apple.SafariTechnologyPreview"
+        ],
+        "localizedMarkerCount": 37,
+        "bundleIdentifiersPresent": true,
+        "markerCountPresent": true,
+        "directMarkerPresent": true
+      },
+      {
+        "bundleIdentifiers": [
+          "org.mozilla.firefox",
+          "org.mozilla.nightly"
+        ],
+        "localizedMarkerCount": 66,
+        "bundleIdentifiersPresent": true,
+        "markerCountPresent": true,
+        "directMarkerPresent": true
+      },
+      {
+        "bundleIdentifiers": [
+          "com.duckduckgo.macos.browser"
+        ],
+        "directMarker": "Fire Window",
+        "bundleIdentifiersPresent": true,
+        "markerCountPresent": true,
+        "directMarkerPresent": true
+      }
+    ],
+    "representativeLocalizedMarkers": [
+      {
+        "marker": "(In incognito)",
+        "present": true
+      },
+      {
+        "marker": "Incognito",
+        "present": true
+      },
+      {
+        "marker": "(Private)",
+        "present": true
+      },
+      {
+        "marker": "(Privato)",
+        "present": true
+      },
+      {
+        "marker": "(Privado)",
+        "present": true
+      },
+      {
+        "marker": "(Inkognito)",
+        "present": true
+      }
+    ]
+  },
+  "broaderBrowserCatalog": [
+    {
+      "bundleIdentifier": "com.google.Chrome",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.apple.Safari",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.openai.atlas",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.openai.atlas.alpha",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.openai.atlas.beta",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "ai.perplexity.comet",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.brave.Browser",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.microsoft.edgemac",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.operasoftware.Opera",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "com.vivaldi.Vivaldi",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "company.thebrowser.Browser",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "company.thebrowser.browser",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "company.thebrowser.dia",
+      "present": true
+    },
+    {
+      "bundleIdentifier": "org.chromium.Chromium",
+      "present": true
+    }
+  ],
+  "policySettings": {
+    "observePrivateBrowsing": true,
+    "defaultApplicationBehavior": true,
+    "defaultURLBehavior": true,
+    "includeApplication": true,
+    "excludeApplication": true,
+    "includeURL": true,
+    "excludeURL": true
+  }
+}

@@ -26,12 +26,65 @@ const REDACTIONS = [
   },
 ];
 
+export const DEFAULT_EXCLUDED_APPLICATIONS = new Set([
+  "com.apple.WindowManager",
+  "com.apple.controlcenter",
+  "com.apple.notificationcenterui",
+  "com.apple.LocalAuthentication.UIAgent",
+]);
+
+const PRIVATE_BROWSER_MARKERS = new Map([
+  [
+    "com.brave.Browser",
+    [/\bincognito\b/iu, /\bprivate\b/iu, /\binkognito\b/iu],
+  ],
+  ["com.microsoft.edgemac", [/\bInPrivate\b/iu]],
+  [
+    "com.apple.Safari",
+    [/\bprivate\b/iu, /\bprivat/iu, /\bprivado\b/iu, /\bprivato\b/iu],
+  ],
+  [
+    "com.apple.SafariTechnologyPreview",
+    [/\bprivate\b/iu, /\bprivat/iu, /\bprivado\b/iu, /\bprivato\b/iu],
+  ],
+  [
+    "org.mozilla.firefox",
+    [/\bprivate\b/iu, /\bprivat/iu, /\bincognito\b/iu],
+  ],
+  [
+    "org.mozilla.nightly",
+    [/\bprivate\b/iu, /\bprivat/iu, /\bincognito\b/iu],
+  ],
+  ["com.duckduckgo.macos.browser", [/\bFire Window\b/iu]],
+]);
+
 export class PrivacyFilter {
-  constructor({ isURLBlocked = () => false } = {}) {
+  constructor({
+    isURLBlocked = () => false,
+    excludedApplications = DEFAULT_EXCLUDED_APPLICATIONS,
+    isPrivateBrowserWindow = defaultPrivateBrowserWindow,
+    observePrivateBrowsing = false,
+  } = {}) {
     this.isURLBlocked = isURLBlocked;
+    this.excludedApplications = excludedApplications;
+    this.isPrivateBrowserWindow = isPrivateBrowserWindow;
+    this.observePrivateBrowsing = observePrivateBrowsing;
   }
 
   classify(event) {
+    const bundleIdentifier = event.app?.bundleIdentifier;
+    if (bundleIdentifier && this.excludedApplications.has(bundleIdentifier)) {
+      return { channel: "suppressed", event: redact(event) };
+    }
+    if (
+      !this.observePrivateBrowsing &&
+      this.isPrivateBrowserWindow(
+        bundleIdentifier,
+        event.window?.title,
+      )
+    ) {
+      return { channel: "suppressed", event: redact(event) };
+    }
     if (event.app?.secureInput === true) {
       return {
         channel: "suppressed",
@@ -43,6 +96,12 @@ export class PrivacyFilter {
     }
     return { channel: "events", event: redact(event) };
   }
+}
+
+export function defaultPrivateBrowserWindow(bundleIdentifier, title) {
+  if (!bundleIdentifier || !title) return false;
+  const markers = PRIVATE_BROWSER_MARKERS.get(bundleIdentifier);
+  return markers?.some((pattern) => pattern.test(title)) ?? false;
 }
 
 function redactSecureInput(event) {
