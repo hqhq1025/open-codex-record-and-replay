@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T10:24:23.231Z",
+  "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
+  "overlay": {
+    "panel": true,
+    "containerView": true,
+    "contentView": true,
+    "stopButton": true,
+    "discardButton": true,
+    "dragHandle": true,
+    "timer": true,
+    "startedAt": true,
+    "hasBeenDragged": true,
+    "screenParametersObserver": true,
+    "panelWillMoveObserver": true,
+    "canBecomeKeyWindow": false,
+    "canBecomeMainWindow": false,
+    "accessibilityLabel": true,
+    "moveAccessibilityLabel": true
+  },
+  "statusItem": {
+    "controller": true,
+    "statusItem": true,
+    "menu": true,
+    "menuOpenCloseCallbacks": true,
+    "announcement": true
+  },
+  "actions": {
+    "overlayStop": true,
+    "overlayDiscard": true,
+    "menuStop": true,
+    "menuDiscard": true,
+    "discardConfirmation": true,
+    "stoppedReason": true,
+    "cancelledReason": true,
+    "doneFeedback": true,
+    "cancelledFeedback": true,
+    "commonBooleanEndHandler": true
+  },
+  "warnings": {
+    "popoverController": true,
+    "viewController": true,
+    "currentWarning": true,
+    "dismissedWarningIDs": true,
+    "blockedAppMessage": true,
+    "warningIcon": true
+  },
+  "notifications": {
+    "recordingState": true,
+    "observedApplications": true,
+    "urlPolicyState": true
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "open-record-and-replay",
+  "version": "0.1.0",
+  "description": "Clean-room macOS workflow recorder and Skill generator",
+  "author": {
+    "name": "Open Codex Record & Replay contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "record-and-replay",
+    "macos",
+    "accessibility",
+    "skills",
+    "automation"
+  ],
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Open Record & Replay",
+    "shortDescription": "Record a macOS workflow and turn it into a Skill",
+    "longDescription": "A clean-room implementation of explicit, bounded macOS workflow recording, semantic event capture, reviewable Skill drafting, and Skill installation.",
+    "developerName": "Open Codex Record & Replay contributors",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Record my workflow and turn it into a reusable Skill",
+      "Watch this task and create a reviewable Skill draft",
+      "Record what I do and make a Skill from it"
+    ],
+    "brandColor": "#146B52",
+    "screenshots": []
+  }
+}

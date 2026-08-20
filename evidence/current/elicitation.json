@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T09:45:10.789Z",
+  "elicitation": {
+    "method": "elicitation/create",
+    "meta": {
+      "codex_approval_kind": "mcp_tool_call",
+      "connector_id": "record-and-replay",
+      "connector_name": "Record & Replay",
+      "subtitle": "ChatGPT will start recording your mouse clicks, text you type, and the content in windows you interact with until you press Stop (up to 30 minutes). You can cancel any time.",
+      "tool_params": {}
+    },
+    "message": "Allow ChatGPT to record your actions on your Mac?",
+    "requestedSchema": {
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "declinedStart": {
+    "result": {
+      "content": [
+        {
+          "text": "Record & Replay approval denied via MCP elicitation.",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "statusAfterDecline": {
+    "endReason": "tool_stopped",
+    "endedAt": "2026-08-20T09:30:21Z",
+    "eventsPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/3DA9899A-4050-4454-B091-B52FFB7B463F/events.jsonl",
+    "isRecording": false,
+    "maxDurationSeconds": 1800,
+    "metadataPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/3DA9899A-4050-4454-B091-B52FFB7B463F/session.json",
+    "sessionDirectoryPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/3DA9899A-4050-4454-B091-B52FFB7B463F",
+    "sessionID": "3DA9899A-4050-4454-B091-B52FFB7B463F",
+    "startedAt": "2026-08-20T09:30:01Z"
+  }
+}

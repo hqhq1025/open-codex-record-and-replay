@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T09:43:07.758Z",
+  "serverInfo": {
+    "name": "Record & Replay",
+    "version": "bb9a4422c62d1302e92ee60153d20c362229d5e0fa4731c4b9e90d969b245e7c"
+  },
+  "protocolVersion": "2025-06-18",
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Start recording the user's actions for up to 30 minutes. If a recording is already active, return that active session instead of starting another one.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "event_stream_start"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Get the current or most recent Record & Replay recording status including paths to metadata and events during the recording.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "event_stream_status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Stop the active event stream recording if one is running and return status including paths to metadata and events during the recording.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "event_stream_stop"
+    }
+  ],
+  "status": {
+    "endReason": "tool_stopped",
+    "endedAt": "2026-08-20T09:30:21Z",
+    "eventsPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/3DA9899A-4050-4454-B091-B52FFB7B463F/events.jsonl",
+    "isRecording": false,
+    "maxDurationSeconds": 1800,
+    "metadataPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/3DA9899A-4050-4454-B091-B52FFB7B463F/session.json",
+    "sessionDirectoryPath": "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Caches/ComputerUse/RecordAndReplay/3DA9899A-4050-4454-B091-B52FFB7B463F",
+    "sessionID": "3DA9899A-4050-4454-B091-B52FFB7B463F",
+    "startedAt": "2026-08-20T09:30:01Z"
+  }
+}

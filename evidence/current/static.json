@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T09:52:57.546Z",
+  "artifacts": {
+    "chatGPT": {
+      "version": "26.814.41407",
+      "build": "6720",
+      "bundleIdentifier": "com.openai.codex"
+    },
+    "computerUse": {
+      "version": "26.817.1000761",
+      "build": "1000761",
+      "bundleIdentifier": "com.openai.sky.CUAService",
+      "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
+      "executableUUID": "UUID: 0424ADB0-8C61-333D-95EC-B453F62B2BE8 (arm64) $HOME/.codex/computer-use/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService",
+      "signingIdentifier": "com.openai.sky.CUAService"
+    },
+    "recordAndReplayPlugin": {
+      "version": "1.0.1000761",
+      "name": "record-and-replay",
+      "description": "Record what I'm doing on my Mac",
+      "license": "Proprietary",
+      "manifestSha256": "7cbf464a2c02226b2606b7415f9c7aad62a74e98d02a3b5a7a98ea4fffb003af",
+      "mcpConfigSha256": "462b72e6495007b8faae3247b0bab436047207e24292cdf031868be7af562e42",
+      "skillSha256": "9e25a9c0c7c4fdd6fec85bc44a9735de45f90282c3bd16a7af350cf44297d7d7",
+      "mcpServerNames": [
+        "event-stream"
+      ],
+      "defaultPromptCount": 3
+    }
+  },
+  "staticContract": {
+    "symbols": {
+      "EventStreamRecorder": true,
+      "EventStreamJSONLWriter": true,
+      "EventStreamService": true,
+      "EventStreamMCPServer": true,
+      "EventStreamCodexPromptLibrary": true,
+      "EventStreamCodexEvaluator": true,
+      "ComputerUseIPCEventStreamStartRequest": true,
+      "ComputerUseIPCEventStreamStatusRequest": true,
+      "ComputerUseIPCEventStreamStopRequest": true,
+      "ComputerUseIPCEventStreamSessionStatus": true,
+      "ComputerUseIPCEventStreamEndReason": true
+    },
+    "strings": {
+      "Record & Replay": true,
+      "draft-memory": true,
+      "create-replay-skill": true,
+      "draft-replay-plan": true,
+      "record-and-replay-skill.md": true,
+      "recording_controls_cancelled": true,
+      "recording_controls_stopped": true,
+      "events.jsonl": true,
+      "session.json": true,
+      "fullTree": true,
+      "diffFromPrevious": true
+    },
+    "adjacentSkysightConfigMarkers": {
+      "ownerType": true,
+      "mediumReasoning": true,
+      "memgenProvider": true,
+      "bundledSkillsDisabled": true,
+      "configuredSkillsEmpty": true,
+      "excludedFromRecordAndReplayEvaluator": true
+    },
+    "eventKinds": {
+      "session.started": true,
+      "session.ended": true,
+      "window.changed": true,
+      "mouse.click": true,
+      "mouse.context_menu": true,
+      "mouse.drag": true,
+      "keyboard.text_input": true,
+      "keyboard.submit": true,
+      "keyboard.shortcut": true,
+      "terminal.value_changed": true,
+      "selection.changed": true,
+      "debug.error": true
+    },
+    "skillInstructions": {
+      "mentionsStart": true,
+      "mentionsStatus": true,
+      "mentionsStop": true,
+      "readsMetadataPath": true,
+      "readsEventsPath": true,
+      "requiresSkillCreator": true,
+      "treatsEventsAsPrimaryEvidence": true
+    }
+  }
+}

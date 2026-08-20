@@ -1,0 +1,327 @@
+import AppKit
+import ApplicationServices
+import Foundation
+
+enum DriverError: Error, CustomStringConvertible {
+    case message(String)
+    var description: String {
+        switch self {
+        case .message(let value): return value
+        }
+    }
+}
+
+@main
+enum FixtureDriver {
+    static func main() throws {
+        if CommandLine.arguments.contains("--quit") {
+            for app in NSRunningApplication.runningApplications(
+                withBundleIdentifier: "org.openrecordreplay.fixture"
+            ) {
+                app.terminate()
+            }
+            return
+        }
+        guard AXIsProcessTrusted() else {
+            throw DriverError.message(
+                "Accessibility permission is required for the fixture driver."
+            )
+        }
+        let bundleIdentifier = "org.openrecordreplay.fixture"
+        let running = NSRunningApplication
+            .runningApplications(withBundleIdentifier: bundleIdentifier)
+        guard let app = running.first(where: \.isActive) ?? running.first
+        else {
+            throw DriverError.message("Record Replay Fixture is not running.")
+        }
+        app.activate(options: [.activateAllWindows])
+        Thread.sleep(forTimeInterval: 0.8)
+
+        let root = AXUIElementCreateApplication(app.processIdentifier)
+        if let window = elementAttribute(
+            root,
+            kAXFocusedWindowAttribute as CFString
+        ) {
+            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+        }
+
+        let note = try requiredElement(root, identifier: "fixture-note")
+        try focus(note)
+        postShortcut(keyCode: 0, flags: .maskCommand)
+        type("Replay note")
+        Thread.sleep(forTimeInterval: 0.6)
+        postShortcut(keyCode: 0, flags: .maskCommand)
+        Thread.sleep(forTimeInterval: 0.6)
+        postKey(keyCode: 36)
+        Thread.sleep(forTimeInterval: 0.5)
+
+        let selection = try requiredElement(
+            root,
+            identifier: "fixture-selection"
+        )
+        if let beta = descendants(selection).first(where: {
+            stringAttribute($0, kAXTitleAttribute as CFString) == "Beta"
+        }) {
+            AXUIElementPerformAction(beta, kAXPressAction as CFString)
+        }
+        Thread.sleep(forTimeInterval: 0.4)
+
+        let slider = try requiredElement(root, identifier: "fixture-slider")
+        try focus(slider)
+        Thread.sleep(forTimeInterval: 0.5)
+        if let frame = frame(slider) {
+            drag(
+                from: CGPoint(x: frame.minX + frame.width * 0.3, y: frame.midY),
+                to: CGPoint(x: frame.minX + frame.width * 0.75, y: frame.midY)
+            )
+        }
+        Thread.sleep(forTimeInterval: 0.4)
+
+        let secret = try requiredElement(root, identifier: "fixture-secret")
+        try focus(secret)
+        try setValue("fixture-only-secret", on: secret)
+        Thread.sleep(forTimeInterval: 0.6)
+
+        let reset = try requiredElement(root, identifier: "fixture-reset")
+        if let frame = frame(reset) {
+            click(CGPoint(x: frame.midX, y: frame.midY), button: .left)
+        }
+        Thread.sleep(forTimeInterval: 0.4)
+    }
+
+    private static func requiredElement(
+        _ root: AXUIElement,
+        identifier: String
+    ) throws -> AXUIElement {
+        guard let element = descendants(root).first(where: {
+            stringAttribute($0, kAXIdentifierAttribute as CFString) == identifier
+        }) else {
+            throw DriverError.message("Missing fixture control: \(identifier)")
+        }
+        return element
+    }
+
+    private static func focus(_ element: AXUIElement) throws {
+        let result = AXUIElementSetAttributeValue(
+            element,
+            kAXFocusedAttribute as CFString,
+            kCFBooleanTrue
+        )
+        guard result == .success else {
+            throw DriverError.message("Could not focus fixture control.")
+        }
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+
+    private static func setValue(
+        _ value: String,
+        on element: AXUIElement
+    ) throws {
+        let result = AXUIElementSetAttributeValue(
+            element,
+            kAXValueAttribute as CFString,
+            value as CFString
+        )
+        guard result == .success else {
+            throw DriverError.message("Could not set fixture text value.")
+        }
+    }
+
+    private static func type(_ text: String) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for character in text {
+            let characters = Array(String(character).utf16)
+            let down = CGEvent(
+                keyboardEventSource: source,
+                virtualKey: 0,
+                keyDown: true
+            )
+            down?.keyboardSetUnicodeString(
+                stringLength: characters.count,
+                unicodeString: characters
+            )
+            down?.post(tap: .cghidEventTap)
+            let up = CGEvent(
+                keyboardEventSource: source,
+                virtualKey: 0,
+                keyDown: false
+            )
+            up?.keyboardSetUnicodeString(
+                stringLength: characters.count,
+                unicodeString: characters
+            )
+            up?.post(tap: .cghidEventTap)
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        Thread.sleep(forTimeInterval: 0.3)
+    }
+
+    private static func postShortcut(
+        keyCode: CGKeyCode,
+        flags: CGEventFlags
+    ) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        let down = CGEvent(
+            keyboardEventSource: source,
+            virtualKey: keyCode,
+            keyDown: true
+        )
+        down?.flags = flags
+        down?.post(tap: .cghidEventTap)
+        let up = CGEvent(
+            keyboardEventSource: source,
+            virtualKey: keyCode,
+            keyDown: false
+        )
+        up?.flags = flags
+        up?.post(tap: .cghidEventTap)
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+
+    private static func postKey(keyCode: CGKeyCode) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        CGEvent(
+            keyboardEventSource: source,
+            virtualKey: keyCode,
+            keyDown: true
+        )?.post(tap: .cghidEventTap)
+        CGEvent(
+            keyboardEventSource: source,
+            virtualKey: keyCode,
+            keyDown: false
+        )?.post(tap: .cghidEventTap)
+    }
+
+    private static func drag(from: CGPoint, to: CGPoint) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: .mouseMoved,
+            mouseCursorPosition: from,
+            mouseButton: .left
+        )?.post(tap: .cghidEventTap)
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: .leftMouseDown,
+            mouseCursorPosition: from,
+            mouseButton: .left
+        )?.post(tap: .cghidEventTap)
+        Thread.sleep(forTimeInterval: 0.1)
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: .leftMouseDragged,
+            mouseCursorPosition: to,
+            mouseButton: .left
+        )?.post(tap: .cghidEventTap)
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: .leftMouseUp,
+            mouseCursorPosition: to,
+            mouseButton: .left
+        )?.post(tap: .cghidEventTap)
+    }
+
+    private static func click(_ point: CGPoint, button: CGMouseButton) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        let downType: CGEventType = button == .right
+            ? .rightMouseDown : .leftMouseDown
+        let upType: CGEventType = button == .right
+            ? .rightMouseUp : .leftMouseUp
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: .mouseMoved,
+            mouseCursorPosition: point,
+            mouseButton: button
+        )?.post(tap: .cghidEventTap)
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: downType,
+            mouseCursorPosition: point,
+            mouseButton: button
+        )?.post(tap: .cghidEventTap)
+        CGEvent(
+            mouseEventSource: source,
+            mouseType: upType,
+            mouseCursorPosition: point,
+            mouseButton: button
+        )?.post(tap: .cghidEventTap)
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+
+    private static func descendants(_ root: AXUIElement) -> [AXUIElement] {
+        var result: [AXUIElement] = []
+        var queue = [root]
+        while !queue.isEmpty && result.count < 500 {
+            let element = queue.removeFirst()
+            result.append(element)
+            queue.append(
+                contentsOf: elementArrayAttribute(
+                    element,
+                    kAXChildrenAttribute as CFString
+                )
+            )
+        }
+        return result
+    }
+
+    private static func frame(_ element: AXUIElement) -> CGRect? {
+        guard let position = axValueAttribute(
+            element,
+            kAXPositionAttribute as CFString
+        ), let size = axValueAttribute(element, kAXSizeAttribute as CFString)
+        else { return nil }
+        var point = CGPoint.zero
+        var dimensions = CGSize.zero
+        AXValueGetValue(position, .cgPoint, &point)
+        AXValueGetValue(size, .cgSize, &dimensions)
+        return CGRect(origin: point, size: dimensions)
+    }
+
+    private static func elementAttribute(
+        _ element: AXUIElement,
+        _ attribute: CFString
+    ) -> AXUIElement? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute, &value)
+            == .success,
+              let value,
+              CFGetTypeID(value) == AXUIElementGetTypeID()
+        else { return nil }
+        return unsafeDowncast(value, to: AXUIElement.self)
+    }
+
+    private static func elementArrayAttribute(
+        _ element: AXUIElement,
+        _ attribute: CFString
+    ) -> [AXUIElement] {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute, &value)
+            == .success
+        else { return [] }
+        return value as? [AXUIElement] ?? []
+    }
+
+    private static func stringAttribute(
+        _ element: AXUIElement,
+        _ attribute: CFString
+    ) -> String? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute, &value)
+            == .success
+        else { return nil }
+        return value as? String
+    }
+
+    private static func axValueAttribute(
+        _ element: AXUIElement,
+        _ attribute: CFString
+    ) -> AXValue? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute, &value)
+            == .success,
+              let value,
+              CFGetTypeID(value) == AXValueGetTypeID()
+        else { return nil }
+        return unsafeDowncast(value, to: AXValue.self)
+    }
+}

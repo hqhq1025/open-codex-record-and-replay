@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "comparedAt": "2026-08-20T10:25:11.189Z",
+  "kinds": {
+    "keyboard.shortcut": {
+      "official": true,
+      "open": true
+    },
+    "keyboard.submit": {
+      "official": true,
+      "open": true
+    },
+    "mouse.click": {
+      "official": true,
+      "open": true
+    },
+    "mouse.drag": {
+      "official": true,
+      "open": true
+    },
+    "window.changed": {
+      "official": true,
+      "open": true
+    }
+  },
+  "fields": {
+    "app": {
+      "official": true,
+      "open": true
+    },
+    "window": {
+      "official": true,
+      "open": true
+    },
+    "mouse": {
+      "official": true,
+      "open": true
+    },
+    "keyboard": {
+      "official": true,
+      "open": true
+    },
+    "selection": {
+      "official": false,
+      "open": false
+    },
+    "ax": {
+      "official": true,
+      "open": true
+    },
+    "diagnostic": {
+      "official": false,
+      "open": false
+    }
+  },
+  "privacy": {
+    "officialSecureInputContainsFixtureValue": false,
+    "openSecureInputContainsFixtureValue": false,
+    "officialSecureInputPayloadPresence": {
+      "keyboardText": false,
+      "selectionText": false,
+      "axText": true
+    },
+    "openSecureInputPayloadPresence": {
+      "keyboardText": false,
+      "selectionText": false,
+      "axText": false
+    }
+  }
+}

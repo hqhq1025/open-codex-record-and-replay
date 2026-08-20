@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T10:20:46.530Z",
+  "recorderExitErrors": null,
+  "totalEventCount": 17,
+  "fixtureEventCount": 17,
+  "bundleCounts": {
+    "org.openrecordreplay.fixture": 17
+  },
+  "kinds": [
+    "window.changed",
+    "keyboard.shortcut",
+    "keyboard.submit",
+    "mouse.drag",
+    "mouse.click"
+  ],
+  "secureInputEventCount": 1,
+  "secureInputContainsFixtureValue": false,
+  "secureInputPayloadPresence": {
+    "keyboardText": false,
+    "selectionText": false,
+    "axText": false
+  },
+  "fieldPresence": {
+    "app": true,
+    "window": true,
+    "mouse": true,
+    "keyboard": true,
+    "selection": false,
+    "ax": true,
+    "diagnostic": false
+  }
+}

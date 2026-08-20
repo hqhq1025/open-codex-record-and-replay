@@ -1,0 +1,10 @@
+node_modules/
+dist/
+native/.build/
+.DS_Store
+evidence/private/
+fixtures/private/
+*.jsonl
+*.sqlite
+*.db
+*.log

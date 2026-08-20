@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "event-stream": {
+      "command": "./bin/open-record-replay-mcp",
+      "args": [],
+      "cwd": ".",
+      "env_vars": [
+        "HOME",
+        "OPEN_RECORD_REPLAY_NATIVE"
+      ]
+    }
+  }
+}

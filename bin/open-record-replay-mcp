@@ -1,0 +1,6 @@
+#!/bin/bash
+
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+exec node "$root/open/mcp-server.mjs"

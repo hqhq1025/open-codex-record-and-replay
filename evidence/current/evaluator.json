@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T09:53:31.640Z",
+  "executableSha256": "180d45992a4b16c8523c101d245c505bb2b14cf196becbcc6dfd55165e1f41af",
+  "functions": {
+    "listModels": {
+      "address": "0x1000a03bc",
+      "endAddress": "0x1000a0cd4",
+      "signature": "external ComputerUse.EventStreamCodexEvaluator.listModels() async throws -> [ComputerUse.EventStreamCodexModel]"
+    },
+    "run": {
+      "address": "0x1000a0cd4",
+      "endAddress": "0x1000a2be0",
+      "signature": "external ComputerUse.EventStreamCodexEvaluator.run(prompt: Swift.String, eventsURL: Foundation.URL, model: Swift.String?, progress: (@Sendable (Swift.String) async -> ())?) async throws -> ComputerUse.EventStreamCodexRunResult"
+    }
+  },
+  "listModelsContract": {
+    "endpoint": "model/list",
+    "request": {
+      "includeHidden": true,
+      "limit": true,
+      "observedLimit": 100
+    },
+    "responseFields": {
+      "model": true,
+      "displayName": true,
+      "isDefault": true,
+      "hidden": true
+    }
+  },
+  "runContract": {
+    "appServerMethods": {
+      "threadStart": true,
+      "turnStart": true,
+      "turnCompleted": true
+    },
+    "runtimePolicy": {
+      "approvalPolicy": "never",
+      "sandbox": "workspace-write",
+      "ephemeral": true
+    },
+    "streamedNotification": true,
+    "resultFields": {
+      "threadID": true,
+      "turnID": true,
+      "response": true
+    },
+    "acceptsOptionalModel": true,
+    "acceptsAsyncProgress": true
+  },
+  "promptLibrary": {
+    "ids": {
+      "describe-activity": true,
+      "suggest-next-actions": true,
+      "draft-memory": true,
+      "draft-replay-plan": true,
+      "create-replay-skill": true
+    },
+    "placeholders": {
+      "eventStreamPath": true,
+      "eventStreamDirectory": true,
+      "currentDate": true
+    },
+    "outputFiles": {
+      "memory": true,
+      "replaySkill": true
+    },
+    "developerInstructionsSha256": "cf8a8af4966cd755a6f97e4c8e81f7825e75ddefed26f90eff68190e7410b2c0",
+    "developerInstructionsLength": 253
+  },
+  "errors": {
+    "Codex turn failed": true,
+    "Codex app-server did not return a valid model list": true,
+    "Codex app-server did not return a turn id": true,
+    "Codex app-server did not return a thread id": true
+  },
+  "ownershipBoundary": {
+    "eventStreamEvaluatorType": true,
+    "skysightMemoryPipelineType": true,
+    "historyOnlyConfigMarkers": {
+      "model_reasoning_effort=\"medium\"": true,
+      "model_provider=\"openai-memgen\"": true,
+      "features.memories=false": true,
+      "features.apps=false": true,
+      "features.plugins=false": true,
+      "web_search=\"disabled\"": true,
+      "skills.bundled.enabled=false": true,
+      "skills.config=[]": true
+    },
+    "conclusion": "The memgen and disabled-feature configuration block belongs to the adjacent Skysight memory pipeline, not EventStreamCodexEvaluator."
+  }
+}
