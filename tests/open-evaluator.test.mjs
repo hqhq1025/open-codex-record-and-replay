@@ -81,8 +81,8 @@ test("Codex evaluator preserves the official result shape", async () => {
         isHidden: false,
       },
     ],
-    runProcess: async (executable, args, progress) => {
-      calls.push({ executable, args });
+    runProcess: async (executable, args, progress, options) => {
+      calls.push({ executable, args, options });
       await progress?.("working");
       return [
         { type: "thread.started", thread_id: "thread-1" },
@@ -110,5 +110,53 @@ test("Codex evaluator preserves the official result shape", async () => {
   assert.equal(calls[0].executable, "codex");
   assert.ok(calls[0].args.includes("--ephemeral"));
   assert.ok(calls[0].args.includes("workspace-write"));
+  assert.equal(calls[0].options.timeoutMs, 300_000);
+  assert.equal(calls[0].options.signal.aborted, false);
   assert.deepEqual(progress, ["working"]);
+});
+
+test("Codex evaluator preserves official missing-result errors", async () => {
+  const cases = [
+    {
+      events: [],
+      message: "Codex app-server did not return a thread id",
+    },
+    {
+      events: [{ type: "thread.started", thread_id: "thread-1" }],
+      message: "Codex app-server did not return a turn id",
+    },
+    {
+      events: [
+        { type: "thread.started", thread_id: "thread-1" },
+        { type: "turn.started", turn_id: "turn-1" },
+      ],
+      message: "Codex turn failed",
+    },
+  ];
+  for (const fixture of cases) {
+    const evaluator = new CodexExecEvaluator({
+      runProcess: async () => fixture.events,
+    });
+    await assert.rejects(
+      evaluator.run({
+        promptId: "create-replay-skill",
+        eventsPath: "/tmp/session/events.jsonl",
+      }),
+      new RegExp(fixture.message, "u"),
+    );
+  }
+});
+
+test("Codex evaluator enforces its injected timeout", async () => {
+  const evaluator = new CodexExecEvaluator({
+    timeoutMs: 10,
+    runProcess: async () => new Promise(() => {}),
+  });
+  await assert.rejects(
+    evaluator.run({
+      promptId: "create-replay-skill",
+      eventsPath: "/tmp/session/events.jsonl",
+    }),
+    /timed out after 10 ms/u,
+  );
 });

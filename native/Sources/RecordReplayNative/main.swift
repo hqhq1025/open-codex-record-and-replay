@@ -596,6 +596,8 @@ private func eventTapCallback(
 let recorder = NativeRecorder()
 var controls: RecordingControls?
 do {
+    NSApplication.shared.setActivationPolicy(.accessory)
+    NSApplication.shared.finishLaunching()
     try recorder.start()
     controls = RecordingControls { discard in
         let reason = discard
@@ -607,7 +609,7 @@ do {
             FileHandle.standardOutput.write(Data("\n".utf8))
         }
         recorder.stop()
-        CFRunLoopStop(CFRunLoopGetMain())
+        terminateApplication()
     }
     controls?.show()
     signal(SIGINT, SIG_IGN)
@@ -615,11 +617,16 @@ do {
     source.setEventHandler {
         controls?.close()
         recorder.stop()
-        CFRunLoopStop(CFRunLoopGetMain())
+        terminateApplication()
     }
     source.resume()
-    RunLoop.main.run()
+    NSApplication.shared.run()
 } catch {
     FileHandle.standardError.write(Data("\(error)\n".utf8))
     exit(1)
+}
+
+@MainActor
+private func terminateApplication() {
+    NSApplication.shared.terminate(nil)
 }

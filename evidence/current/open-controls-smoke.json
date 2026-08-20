@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T12:16:49.490Z",
+  "semanticAXDriver": true,
+  "rawEventsRetained": false,
+  "stop": {
+    "control": "recording_controls_stopped",
+    "exitCode": 0,
+    "exited": true,
+    "stderr": null
+  },
+  "discard": {
+    "control": "recording_controls_cancelled",
+    "exitCode": 0,
+    "exited": true,
+    "stderr": null
+  }
+}

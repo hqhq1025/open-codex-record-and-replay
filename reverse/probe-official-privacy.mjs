@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 
 import { execFile, spawn } from "node:child_process";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -83,19 +90,18 @@ try {
       "MacOS",
       "Record Replay Fixture",
     );
-    const process = spawn(
+    const processIdentifier = await launchApplication(
+      appPath,
       executable,
-      ["--fixture-window-title", scenario.windowTitle],
-      { stdio: "ignore" },
+      scenario.windowTitle,
     );
-    apps.push(process);
-    await delay(1800);
-    await execute(driver, ["--pid", String(process.pid)]);
+    apps.push(processIdentifier);
+    await execute(driver, ["--pid", String(processIdentifier)]);
     await delay(800);
-    process.kill("SIGTERM");
-    await waitForExit(process);
+    stopProcess(processIdentifier);
+    await waitForProcessExit(processIdentifier);
     await delay(500);
-    scenario.processIdentifier = process.pid;
+    scenario.processIdentifier = processIdentifier;
   }
 
   const stopped = await mcp.tool("event_stream_stop", 4);
@@ -108,12 +114,10 @@ try {
   const results = Object.fromEntries(
     scenarios.map((scenario) => {
       const visible = events.filter(
-        (event) =>
-          event.app?.processIdentifier === scenario.processIdentifier,
+        (event) => isScenarioEvent(event, scenario),
       );
       const hidden = suppressed.filter(
-        (event) =>
-          event.app?.processIdentifier === scenario.processIdentifier,
+        (event) => isScenarioEvent(event, scenario),
       );
       return [
         scenario.id,
@@ -164,8 +168,9 @@ try {
   await writeFile(outputPath, `${JSON.stringify(evidence, null, 2)}\n`, "utf8");
   console.log(JSON.stringify(evidence, null, 2));
 } finally {
-  for (const app of apps) {
-    if (app.exitCode === null) app.kill("SIGTERM");
+  for (const processIdentifier of apps) stopProcess(processIdentifier);
+  for (const processIdentifier of await processIDsUnderRoot(temporaryRoot)) {
+    stopProcess(processIdentifier);
   }
   if (recordingStarted && !recordingStopped) {
     try {
@@ -320,14 +325,94 @@ function execute(executable, args) {
   });
 }
 
-function waitForExit(child) {
-  if (child.exitCode !== null) return Promise.resolve();
-  return new Promise((resolve) => child.once("exit", resolve));
+async function launchApplication(appPath, executable, windowTitle) {
+  const canonicalExecutable = await realpath(executable);
+  const before = new Set(
+    await processIDsForExecutable(canonicalExecutable),
+  );
+  await execute("/usr/bin/open", [
+    "-n",
+    appPath,
+    "--args",
+    "--fixture-window-title",
+    windowTitle,
+  ]);
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const processIdentifiers = await processIDsForExecutable(
+      canonicalExecutable,
+    );
+    const processIdentifier = processIdentifiers.find(
+      (candidate) => !before.has(candidate),
+    );
+    if (processIdentifier) {
+      await delay(1200);
+      return processIdentifier;
+    }
+    await delay(250);
+  }
+  throw new Error(`Fixture process did not launch: ${appPath}`);
+}
+
+async function processIDsForExecutable(executable) {
+  const { stdout } = await execute("/bin/ps", [
+    "-axo",
+    "pid=,command=",
+  ]);
+  return stdout
+    .split(/\r?\n/u)
+    .flatMap((line) => {
+      const match = line.trim().match(/^(\d+)\s+(.+)$/u);
+      if (!match || !match[2].startsWith(executable)) return [];
+      return [Number.parseInt(match[1], 10)];
+    });
+}
+
+async function processIDsUnderRoot(rootPath) {
+  const canonicalRoot = await realpath(rootPath).catch(() => rootPath);
+  const { stdout } = await execute("/bin/ps", [
+    "-axo",
+    "pid=,command=",
+  ]);
+  return stdout
+    .split(/\r?\n/u)
+    .flatMap((line) => {
+      const match = line.trim().match(/^(\d+)\s+(.+)$/u);
+      if (!match || !match[2].startsWith(canonicalRoot)) return [];
+      return [Number.parseInt(match[1], 10)];
+    });
+}
+
+function stopProcess(processIdentifier) {
+  try {
+    process.kill(processIdentifier, "SIGTERM");
+  } catch (error) {
+    if (error.code !== "ESRCH") throw error;
+  }
+}
+
+async function waitForProcessExit(processIdentifier) {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      process.kill(processIdentifier, 0);
+    } catch (error) {
+      if (error.code === "ESRCH") return;
+      throw error;
+    }
+    await delay(50);
+  }
 }
 
 function argumentValue(name) {
   const index = process.argv.indexOf(name);
   return index >= 0 ? process.argv[index + 1] : undefined;
+}
+
+function isScenarioEvent(event, scenario) {
+  if (event.app?.processIdentifier === scenario.processIdentifier) return true;
+  return (
+    event.app?.bundleIdentifier === scenario.bundleIdentifier &&
+    event.window?.title === scenario.windowTitle
+  );
 }
 
 function delay(milliseconds) {

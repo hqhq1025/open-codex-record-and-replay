@@ -34,11 +34,42 @@ enum FixtureDriver {
         Thread.sleep(forTimeInterval: 0.8)
 
         let root = AXUIElementCreateApplication(app.processIdentifier)
-        if let window = elementAttribute(
+        if CommandLine.arguments.contains("--inspect-controls") {
+            inspectControls(root)
+            return
+        }
+        if let controlAction = argumentValue("--control-action") {
+            try performControlAction(controlAction, root: root)
+            return
+        }
+        let focusedWindow = elementAttribute(
             root,
             kAXFocusedWindowAttribute as CFString
-        ) {
+        )
+        let window = focusedWindow ?? elementArrayAttribute(
+            root,
+            kAXWindowsAttribute as CFString
+        ).first
+        if let window {
             AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+            if CommandLine.arguments.contains("--minimal"),
+               let frame = frame(window)
+            {
+                let point = CGPoint(x: frame.midX, y: frame.midY)
+                click(
+                    point,
+                    button: .left
+                )
+                postShortcut(keyCode: 0, flags: .maskCommand)
+                postKey(keyCode: 36)
+                Thread.sleep(forTimeInterval: 0.3)
+                click(point, button: .right)
+                Thread.sleep(forTimeInterval: 0.6)
+                return
+            }
+        }
+        if CommandLine.arguments.contains("--minimal") {
+            throw DriverError.message("Fixture window is not available.")
         }
 
         let note = try requiredElement(root, identifier: "fixture-note")
@@ -46,7 +77,7 @@ enum FixtureDriver {
         postShortcut(keyCode: 0, flags: .maskCommand)
         type("Replay note")
         Thread.sleep(forTimeInterval: 0.6)
-        try setSelectedTextRange(
+        try? setSelectedTextRange(
             CFRange(location: 0, length: 6),
             on: note
         )
@@ -138,6 +169,107 @@ enum FixtureDriver {
             throw DriverError.message("Missing fixture control: \(identifier)")
         }
         return element
+    }
+
+    private static func performControlAction(
+        _ action: String,
+        root: AXUIElement
+    ) throws {
+        let controlLabel: String
+        switch action {
+        case "stop":
+            controlLabel = "Stop recording"
+        case "discard":
+            controlLabel = "Discard recording"
+        default:
+            throw DriverError.message("Unknown control action: \(action)")
+        }
+        guard let button = descendants(root).first(where: {
+            stringAttribute($0, kAXRoleAttribute as CFString)
+                == kAXButtonRole as String &&
+            [
+                stringAttribute($0, kAXTitleAttribute as CFString),
+                stringAttribute($0, kAXDescriptionAttribute as CFString),
+                stringAttribute($0, kAXHelpAttribute as CFString),
+            ].compactMap { $0 }.contains(controlLabel)
+        }) else {
+            throw DriverError.message(
+                "Missing recording control: \(controlLabel)"
+            )
+        }
+        guard press(button) else {
+            throw DriverError.message(
+                "Could not press recording control: \(controlLabel)"
+            )
+        }
+        guard action == "discard" else { return }
+        Thread.sleep(forTimeInterval: 0.5)
+        guard let confirm = descendants(root).first(where: {
+            stringAttribute($0, kAXRoleAttribute as CFString)
+                == kAXButtonRole as String &&
+            stringAttribute($0, kAXTitleAttribute as CFString) == "Discard"
+        }) else {
+            throw DriverError.message("Missing discard confirmation button.")
+        }
+        guard press(confirm) else {
+            throw DriverError.message(
+                "Could not confirm discarded recording."
+            )
+        }
+    }
+
+    private static func inspectControls(_ root: AXUIElement) {
+        let controls = descendants(root).compactMap { element
+            -> [String: Any]? in
+            guard stringAttribute(element, kAXRoleAttribute as CFString)
+                == kAXButtonRole as String
+            else { return nil }
+            var actions: CFArray?
+            AXUIElementCopyActionNames(element, &actions)
+            return [
+                "title": stringAttribute(
+                    element,
+                    kAXTitleAttribute as CFString
+                ) ?? "",
+                "description": stringAttribute(
+                    element,
+                    kAXDescriptionAttribute as CFString
+                ) ?? "",
+                "help": stringAttribute(
+                    element,
+                    kAXHelpAttribute as CFString
+                ) ?? "",
+                "actions": actions as? [String] ?? [],
+                "hasFrame": frame(element) != nil,
+            ]
+        }
+        if let data = try? JSONSerialization.data(
+            withJSONObject: controls,
+            options: [.prettyPrinted, .sortedKeys]
+        ) {
+            FileHandle.standardOutput.write(data)
+            FileHandle.standardOutput.write(Data("\n".utf8))
+        }
+    }
+
+    private static func press(_ element: AXUIElement) -> Bool {
+        let result = AXUIElementPerformAction(
+            element,
+            kAXPressAction as CFString
+        )
+        if result == .success {
+            return true
+        }
+        Thread.sleep(forTimeInterval: 0.2)
+        guard let frame = frame(element) else {
+            return result == .cannotComplete
+        }
+        click(
+            CGPoint(x: frame.midX, y: frame.midY),
+            button: .left
+        )
+        Thread.sleep(forTimeInterval: 0.3)
+        return true
     }
 
     private static func focus(_ element: AXUIElement) throws {

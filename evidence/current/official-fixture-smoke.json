@@ -1,24 +1,26 @@
 {
   "schemaVersion": 1,
-  "collectedAt": "2026-08-20T10:25:10.669Z",
+  "collectedAt": "2026-08-20T12:00:46.886Z",
   "elicitation": {
     "message": "Allow ChatGPT to record your actions on your Mac?",
     "connectorID": "record-and-replay"
   },
   "elicitationCount": 1,
   "repeatedStartSameSession": true,
+  "stopTransport": "mcp",
   "endReason": "tool_stopped",
-  "fixtureEventCount": 17,
+  "fixtureEventCount": 19,
   "suppressedFixtureEventCount": 0,
   "kinds": [
     "window.changed",
     "keyboard.shortcut",
     "keyboard.submit",
     "mouse.drag",
-    "mouse.click"
+    "mouse.click",
+    "mouse.context_menu"
   ],
   "suppressedKinds": [],
-  "secureInputEventCount": 1,
+  "secureInputEventCount": 3,
   "secureInputContainsFixtureValue": false,
   "secureInputPayloadPresence": {
     "keyboardText": false,

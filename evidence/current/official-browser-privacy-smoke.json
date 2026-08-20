@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T12:00:01.747Z",
+  "browserBundleIdentifier": "com.google.Chrome",
+  "isolatedProfiles": true,
+  "localPageOnly": true,
+  "endReason": "tool_stopped",
+  "aggregate": {
+    "visible": {
+      "eventCount": 24,
+      "eventKinds": [
+        "session.started",
+        "window.changed",
+        "mouse.click",
+        "keyboard.submit",
+        "keyboard.shortcut",
+        "selection.changed",
+        "mouse.context_menu",
+        "session.ended"
+      ],
+      "apps": [
+        {
+          "bundleIdentifier": null,
+          "processIdentifier": null,
+          "windowTitle": null,
+          "eventCount": 6,
+          "eventKinds": [
+            "session.started",
+            "window.changed",
+            "session.ended"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.google.Chrome",
+          "processIdentifier": null,
+          "windowTitle": "<redacted-nonfixture-window>",
+          "eventCount": 1,
+          "eventKinds": [
+            "window.changed"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.google.Chrome",
+          "processIdentifier": null,
+          "windowTitle": "<redacted-nonfixture-window>",
+          "eventCount": 1,
+          "eventKinds": [
+            "mouse.click"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.openai.codex",
+          "processIdentifier": null,
+          "windowTitle": "<redacted-nonfixture-window>",
+          "eventCount": 3,
+          "eventKinds": [
+            "window.changed"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.google.Chrome",
+          "processIdentifier": null,
+          "windowTitle": "Record Replay Synthetic Normal Page",
+          "eventCount": 3,
+          "eventKinds": [
+            "window.changed",
+            "keyboard.submit",
+            "keyboard.shortcut"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.google.Chrome",
+          "processIdentifier": null,
+          "windowTitle": "<redacted-nonfixture-window>",
+          "eventCount": 2,
+          "eventKinds": [
+            "window.changed",
+            "mouse.click"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.apple.UserNotificationCenter",
+          "processIdentifier": null,
+          "windowTitle": "",
+          "eventCount": 1,
+          "eventKinds": [
+            "window.changed"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.google.Chrome",
+          "processIdentifier": null,
+          "windowTitle": "Record Replay Synthetic Incognito Page",
+          "eventCount": 6,
+          "eventKinds": [
+            "window.changed",
+            "mouse.click",
+            "keyboard.shortcut",
+            "keyboard.submit",
+            "mouse.context_menu"
+          ]
+        },
+        {
+          "bundleIdentifier": "com.google.Chrome",
+          "processIdentifier": null,
+          "windowTitle": "Record Replay Synthetic Incognito Page - Google Chrome（无痕）",
+          "eventCount": 1,
+          "eventKinds": [
+            "selection.changed"
+          ]
+        }
+      ]
+    },
+    "suppressed": {
+      "eventCount": 0,
+      "eventKinds": [],
+      "apps": []
+    }
+  },
+  "results": {
+    "normal": {
+      "processIdentifier": 55770,
+      "eventCount": 3,
+      "suppressedEventCount": 0,
+      "eventKinds": [
+        "window.changed",
+        "keyboard.submit",
+        "keyboard.shortcut"
+      ],
+      "suppressedKinds": [],
+      "observedBundleIdentifiers": [
+        "com.google.Chrome"
+      ],
+      "observedWindowTitles": [
+        "Record Replay Synthetic Normal Page"
+      ],
+      "containsSyntheticPageValue": true
+    },
+    "incognito": {
+      "processIdentifier": 55863,
+      "eventCount": 7,
+      "suppressedEventCount": 0,
+      "eventKinds": [
+        "window.changed",
+        "selection.changed",
+        "mouse.click",
+        "keyboard.shortcut",
+        "keyboard.submit",
+        "mouse.context_menu"
+      ],
+      "suppressedKinds": [],
+      "observedBundleIdentifiers": [
+        "com.google.Chrome"
+      ],
+      "observedWindowTitles": [
+        "Record Replay Synthetic Incognito Page",
+        "Record Replay Synthetic Incognito Page - Google Chrome（无痕）"
+      ],
+      "containsSyntheticPageValue": true
+    }
+  }
+}

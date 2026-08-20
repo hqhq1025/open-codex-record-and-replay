@@ -8,10 +8,12 @@ export class CodexExecEvaluator {
     executable = "codex",
     models = [],
     runProcess = defaultRunProcess,
+    timeoutMs = 300_000,
   } = {}) {
     this.executable = executable;
     this.models = models;
     this.runProcess = runProcess;
+    this.timeoutMs = timeoutMs;
   }
 
   async listModels() {
@@ -43,7 +45,31 @@ export class CodexExecEvaluator {
     if (model) args.push("--model", model);
     args.push(resolvedPrompt);
 
-    const events = await this.runProcess(this.executable, args, progress);
+    const controller = new AbortController();
+    let timer;
+    const timeout = new Promise((resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(
+          new Error(
+            `Codex evaluator timed out after ${this.timeoutMs} ms`,
+          ),
+        );
+      }, this.timeoutMs);
+      timer.unref?.();
+    });
+    let events;
+    try {
+      events = await Promise.race([
+        this.runProcess(this.executable, args, progress, {
+          signal: controller.signal,
+          timeoutMs: this.timeoutMs,
+        }),
+        timeout,
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
     const threadID = valueFrom(events, ["thread_id", "threadId"]);
     const turnID = valueFrom(events, ["turn_id", "turnId"]);
     const response = lastAgentMessage(events);
@@ -54,9 +80,15 @@ export class CodexExecEvaluator {
   }
 }
 
-async function defaultRunProcess(executable, args, progress) {
+async function defaultRunProcess(
+  executable,
+  args,
+  progress,
+  { signal } = {},
+) {
   const child = spawn(executable, args, {
     stdio: ["ignore", "pipe", "pipe"],
+    signal,
   });
   const lines = readline.createInterface({ input: child.stdout });
   const events = [];

@@ -35,16 +35,25 @@ The project currently contains the reproducible evidence foundation:
   actions, timer, drag behavior, and Stop/Discard state transitions.
 - Reproducible handler, lifecycle, deadline/version, private-browser, and URL
   policy evidence extraction from the inspected official build.
+- Dynamic official privacy probes covering spoofed excluded/private identities
+  and isolated Chrome normal/Incognito windows.
+- A semantic AX smoke for the open overlay and confirmation flow; Stop and
+  Discard both emit the expected control reason and terminate cleanly.
 
 The core Fixture contract now has matching official/open event kinds and field
 presence for window changes, shortcuts, submit, drag, click, and AX payloads.
 Secure-input handling intentionally differs: the open recorder drops secure AX
 text entirely, while the official build retained structural AX text that did
-not contain the known fixture-only value.
+not contain the known fixture-only value. The current official build also
+recorded the synthetic value from a real Chrome Incognito window: Chrome is in
+the broad browser catalog but not in the recovered private-title detector
+families. The open implementation intentionally remains stricter.
 
-Exact recorder parity, dynamic private/excluded filtering, a full 30-minute
-official timeout, and official evaluator execution remain under investigation.
-See [docs/completion-audit.md](docs/completion-audit.md).
+Exact recorder value parity and a wall-clock 30-minute official timeout remain
+outside the bounded dynamic suite. Official evaluator execution is not exposed
+by the current Record & Replay MCP or native IPC surface; its implementation
+and that unreachable boundary are documented separately. See
+[docs/completion-audit.md](docs/completion-audit.md).
 
 Build the native macOS collector and synthetic fixture:
 
@@ -70,6 +79,12 @@ npm run collect:ipc-handlers
 npm run collect:lifecycle
 npm run collect:privacy
 npm run probe:mcp
+npm run probe:privacy
+npm run probe:browser-privacy
+npm run smoke:official-fixture
+npm run smoke:fixture
+npm run compare:fixture
+npm run smoke:controls
 npm run verify
 ```
 

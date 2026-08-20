@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "comparedAt": "2026-08-20T10:25:11.189Z",
+  "comparedAt": "2026-08-20T12:01:06.492Z",
   "kinds": {
     "keyboard.shortcut": {
       "official": true,
@@ -10,7 +10,15 @@
       "official": true,
       "open": true
     },
+    "keyboard.text_input": {
+      "official": false,
+      "open": true
+    },
     "mouse.click": {
+      "official": true,
+      "open": true
+    },
+    "mouse.context_menu": {
       "official": true,
       "open": true
     },

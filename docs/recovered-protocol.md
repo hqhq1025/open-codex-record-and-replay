@@ -216,6 +216,24 @@ It requires both values and has browser-specific title tables for Brave, Edge,
 Safari, Safari Technology Preview, Firefox, Firefox Nightly, and DuckDuckGo.
 This is narrower than the service's broader web-browser catalog.
 
+Dynamic results on the inspected build:
+
+- A synthetic app signed with an excluded bundle identifier was still recorded.
+- A synthetic app signed as Brave with an incognito title was still recorded.
+  Bundle identifier and title spoofing alone are therefore insufficient to
+  enter the official suppression path.
+- Isolated real Chrome normal and Incognito windows were both recorded, with
+  zero suppressed records. The Incognito window exposed the localized title
+  suffix `Google Chrome（无痕）`, and the synthetic input value was present in
+  visible events.
+- `com.google.Chrome` exists in the broader browser catalog but not in the
+  recovered private-title detector family table. This explains the observed
+  Chrome result without claiming that all supported browsers behave the same.
+
+The open filter is deliberately stricter than this observed official behavior:
+it treats excluded identities and recognized private-window markers as
+suppressed and redacts their payloads.
+
 ## Recording controls
 
 The native controls have two synchronized surfaces:
@@ -237,6 +255,9 @@ The open native recorder implements the same control topology: a non-activating
 non-key floating panel, elapsed timer, movable surface, menu-bar item, Stop,
 and confirmed Discard. Actions feed the shared session state machine and
 persist `recording_controls_stopped` or `recording_controls_cancelled`.
+The panel and status item were visually verified on a two-display desktop. A
+semantic AX smoke presses Stop and Discard, confirms the irreversible Discard
+alert, verifies the exact control reason, and requires exit code 0.
 
 ## Evaluator and prompt library
 
@@ -269,8 +290,14 @@ assembled agent response.
 
 The evaluator constructor requires a caller-supplied timeout. The current build
 contains the implementation and prompt library, but no Record & Replay MCP tool
-or native IPC request exposes evaluator execution. A real invocation of this
-official class therefore remains unverified.
+or native IPC request exposes evaluator execution. This is a verified exposure
+boundary, not evidence that a hidden invocation succeeds. A real invocation of
+this official class cannot be reached through the recovered public Record &
+Replay surfaces.
+
+The open evaluator mirrors the recovered result/error shape and enforces an
+injected timeout. It is an independent implementation and must not be used as
+evidence that the unreachable official run path was dynamically exercised.
 
 Recovered prompt identifiers:
 

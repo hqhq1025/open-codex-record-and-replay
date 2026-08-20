@@ -26,3 +26,18 @@ test("private browsing detector has bundle-specific title rules", async () => {
     assert.equal(family.directMarkerPresent, true);
   }
 });
+
+test("Chrome is catalogued as a browser but has no private-title family", async () => {
+  const evidence = JSON.parse(await readFile(evidencePath, "utf8"));
+  assert.ok(
+    evidence.broaderBrowserCatalog.some(
+      (entry) => entry.bundleIdentifier === "com.google.Chrome",
+    ),
+  );
+  assert.ok(
+    evidence.privateBrowsing.browserFamilies.every(
+      (family) =>
+        !family.bundleIdentifiers.includes("com.google.Chrome"),
+    ),
+  );
+});

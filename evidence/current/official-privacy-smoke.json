@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-08-20T11:50:06.988Z",
+  "endReason": "tool_stopped",
+  "results": {
+    "control": {
+      "bundleIdentifier": "org.openrecordreplay.privacy-control",
+      "windowTitle": "Synthetic Privacy Control",
+      "processIdentifier": 50741,
+      "eventCount": 18,
+      "suppressedEventCount": 0,
+      "eventKinds": [
+        "keyboard.shortcut",
+        "keyboard.submit",
+        "mouse.drag",
+        "mouse.context_menu",
+        "mouse.click"
+      ],
+      "suppressedKinds": [],
+      "observedBundleIdentifiers": [
+        "org.openrecordreplay.privacy-control"
+      ],
+      "observedWindowTitles": [
+        "Synthetic Privacy Control"
+      ]
+    },
+    "excluded-application": {
+      "bundleIdentifier": "com.apple.WindowManager",
+      "windowTitle": "Synthetic Excluded Fixture",
+      "processIdentifier": 50833,
+      "eventCount": 18,
+      "suppressedEventCount": 0,
+      "eventKinds": [
+        "keyboard.shortcut",
+        "keyboard.submit",
+        "mouse.drag",
+        "mouse.context_menu",
+        "mouse.click"
+      ],
+      "suppressedKinds": [],
+      "observedBundleIdentifiers": [
+        "com.apple.WindowManager"
+      ],
+      "observedWindowTitles": [
+        "Synthetic Excluded Fixture"
+      ]
+    },
+    "private-browsing": {
+      "bundleIdentifier": "com.brave.Browser",
+      "windowTitle": "(In incognito)",
+      "processIdentifier": 50901,
+      "eventCount": 18,
+      "suppressedEventCount": 0,
+      "eventKinds": [
+        "keyboard.shortcut",
+        "keyboard.submit",
+        "mouse.drag",
+        "mouse.click",
+        "mouse.context_menu"
+      ],
+      "suppressedKinds": [],
+      "observedBundleIdentifiers": [
+        "com.brave.Browser"
+      ],
+      "observedWindowTitles": [
+        "(In incognito)"
+      ]
+    }
+  },
+  "assertions": {
+    "controlRecorded": true,
+    "excludedApplicationNotVisible": false,
+    "excludedApplicationSuppressed": false,
+    "privateBrowsingNotVisible": false,
+    "privateBrowsingSuppressed": false
+  }
+}

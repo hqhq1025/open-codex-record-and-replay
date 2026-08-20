@@ -14,10 +14,16 @@ This is a clean-room behavioral reconstruction based on:
 5. User-authorized, bounded recordings of a synthetic Fixture application.
 6. Structural and value-level comparison between the original and independently
    implemented counterpart.
+7. Isolated browser profiles with local synthetic pages for privacy behavior.
+8. Semantic AX control actions for the open overlay and confirmation flow.
 
 No proprietary source code is copied. The repository does not include the
 official executable, signing assets, credentials, raw personal recordings, or
 private service endpoints.
+
+Dynamic browser summaries redact every non-fixture window title. Control
+smokes retain only control reasons and exit status; recorder events observed
+during those tests are not written to the repository.
 
 ## Evidence grades
 
@@ -40,4 +46,3 @@ an application update.
 Implementation work must be driven by documented contracts and sanitized
 fixtures. Proprietary disassembly output and raw strings remain evidence for
 the research side and are not copied into implementation source.
-
